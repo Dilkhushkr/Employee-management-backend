@@ -41,4 +41,4 @@ const payrollSchema = new Schema({
 
 payrollSchema.index({ companyId: 1, userId: 1, month: 1, year: 1 }, { unique: true });
 
-export default model("PayRoll", payrollSchema);d
+export default model("PayRoll", payrollSchema);

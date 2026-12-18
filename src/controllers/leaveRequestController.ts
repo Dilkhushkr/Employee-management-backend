@@ -122,7 +122,9 @@ export const listLeaveRequests = async (req: AuthRequest, res: Response) => {
     const filter: any = { companyId };
     if (role !== "admin") filter.userId = userId;        // employees see only their own
     if (req.query.status) filter.status = req.query.status;
-    const requests = await LeaveRequest.find(filter).sort({ createdAt: -1 });
+    const requests = await LeaveRequest.find(filter)
+        .populate("leaveTypeId", "name isPaid")   // show leave type name instead of a bare id
+        .sort({ createdAt: -1 });
     res.json(requests);
 };
 

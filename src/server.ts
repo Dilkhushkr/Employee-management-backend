@@ -3,12 +3,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config/db";
 import authRoutes from "./routes/authRoutes";
-import companyRoutes from "./routes/companyRoutes";
-import userRoutes from "./routes/userRoutes";
-import attendanceRoutes from "./routes/attendanceRoutes";
-import leavePolicyRoutes from "./routes/leavePolicyRoutes";
-import leaveBalanceRoutes from "./routes/leaveBalanceRoutes";
-import leaveRequestRoutes from "./routes/leaveRequestRoutes";
+import mobileRoutes from "./routes/mobile";
+import adminRoutes from "./routes/admin";
+import superadminRoutes from "./routes/superadmin";
 
 dotenv.config();
 
@@ -22,16 +19,17 @@ app.get("/api/health", (req, res) => {
         message: "Server is running"
     });
 });
-// login 
+// 🔑 login for everyone (no token needed)
 app.use("/api/auth", authRoutes);
-// admin created 
-app.use("/api/companies", companyRoutes);
-// user created
-app.use("/api/users", userRoutes);
-app.use("/api/attendance", attendanceRoutes);
-app.use("/api/leave/types", leavePolicyRoutes);
-app.use("/api/leave/balances", leaveBalanceRoutes);
-app.use("/api/leave/requests", leaveRequestRoutes);
+
+// 📱 mobile app — employees (role: user)
+app.use("/api/mobile", mobileRoutes);
+
+// 💻 web dashboard — company admin (role: admin)
+app.use("/api/admin", adminRoutes);
+
+// 💻 web dashboard — platform owner (role: superadmin)
+app.use("/api/superadmin", superadminRoutes);
 
 const PORT = process.env.PORT || 5000;
 

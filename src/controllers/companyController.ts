@@ -36,10 +36,29 @@ export const createCompany = async (req: AuthRequest, res: Response) => {
 
 export const getAdmins = async (req: AuthRequest, res: Response) => {
 
-  const admins = await User.find({ role: "admin" })
-    .select("name email companyId createdAt")
-    .populate("companyId", "name slug");
-  
-  res.json({count : admins.length, admins});
+  const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(req.query.limit)) || 10));
+  const skip = (page - 1) * limit;
+  const filter = { role: "admin" as const };
+
+  const [admins, total] = await Promise.all([
+    User.find(filter)
+      .select("name email companyId createdAt")
+      .populate("companyId", "name slug")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
+
+  res.json({
+    admins,
+    pagination: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    }
+  });
   
 }

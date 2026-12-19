@@ -17,7 +17,7 @@ export const createUser = async (req: AuthRequest, res: Response) => {
   const user = await User.create({
     companyId: req.user!.companyId,
     name,
-    phone,
+    phone: phone?.trim() || undefined, // "" → not saved, so it never collides with other "no phone" users
     loginCode,
     designation,
     department,
@@ -48,14 +48,19 @@ export const getUsers = async (req: AuthRequest, res: Response) => {
 export const updateUser = async (req: AuthRequest, res: Response) => {
   const { name, phone, designation, department } = req.body;
   const updates: Record<string, string> = {};
+  const removes: Record<string, ""> = {};
   if(name !== undefined) updates.name = name;
-  if(phone !== undefined) updates.phone = phone;
   if(designation !== undefined) updates.designation = designation;
   if(department !== undefined) updates.department = department;
+  if(phone !== undefined) {
+    const cleanPhone = String(phone).trim();
+    if (cleanPhone) updates.phone = cleanPhone;
+    else removes.phone = ""; // empty phone → remove the field instead of saving ""
+  }
 
   const user = await User.findOneAndUpdate(
     { _id: req.params.id, companyId: req.user!.companyId, role: "user" },
-    { $set: updates },
+    { $set: updates, $unset: removes },
     { returnDocument: "after" }
   ).select("name phone email designation department joinDate createdAt");
 

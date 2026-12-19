@@ -6,6 +6,7 @@ import authRoutes from "./routes/authRoutes";
 import mobileRoutes from "./routes/mobile";
 import adminRoutes from "./routes/admin";
 import superadminRoutes from "./routes/superadmin";
+import { errorHandler } from "./middleware/errorHandler";
 
 dotenv.config();
 
@@ -30,6 +31,14 @@ app.use("/api/admin", adminRoutes);
 
 // 💻 web dashboard — platform owner (role: superadmin)
 app.use("/api/superadmin", superadminRoutes);
+
+// unknown URL → JSON 404 (instead of an HTML page)
+app.use((req, res) => {
+    res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+// any error thrown in a route → JSON response (must be last)
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

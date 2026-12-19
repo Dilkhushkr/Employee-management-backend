@@ -21,7 +21,12 @@ const userSchema = new Schema(
 
 // global, not per-company — login finds a user by email alone, so email must be unique across all clients
 userSchema.index({ email: 1 }, { unique: true, sparse: true });
-userSchema.index({ companyId: 1, phone: 1 }, { unique: true, sparse: true });
+// phone must be unique inside a company — but only checked when a phone exists.
+// (sparse doesn't work here: every admin/employee has companyId, so "no phone" would count as a duplicate)
+userSchema.index(
+  { companyId: 1, phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $type: "string" } } }
+);
 // global (not per-company) since login-by-code has no company context to scope by
 userSchema.index({ loginCode: 1 }, { unique: true, sparse: true });
 

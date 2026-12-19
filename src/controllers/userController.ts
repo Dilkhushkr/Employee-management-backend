@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { Response } from "express";
+import { isValidObjectId } from "mongoose";
 import User from "../models/User";
 import { AuthRequest } from "../middleware/auth";
 
@@ -35,7 +36,7 @@ export const createUser = async (req: AuthRequest, res: Response) => {
 // get user profile — only admin can get users, and only for their own company
 export const getUsers = async (req: AuthRequest, res: Response) => {
   const users = await User.find({ companyId: req.user!.companyId, role: "user" }).select(
-    "name phone email designation department joiningDate createdAt"
+    "name phone email designation department joinDate createdAt"
   );
 
   res.json({ users });
@@ -55,8 +56,8 @@ export const updateUser = async (req: AuthRequest, res: Response) => {
   const user = await User.findOneAndUpdate(
     { _id: req.params.id, companyId: req.user!.companyId, role: "user" },
     { $set: updates },
-    { new: true }
-  ).select("name phone email designation department joiningDate createdAt");
+    { returnDocument: "after" }
+  ).select("name phone email designation department joinDate createdAt");
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
@@ -79,6 +80,23 @@ export const deleteUser = async (req: AuthRequest, res: Response) => {
 }
 
 
+export const resetLoginCode = async (req: AuthRequest, res: Response) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) {
+    return res.status(404).json({ message: "User not found" });
+  }
 
+  const loginCode = crypto.randomInt(100000, 999999).toString();
 
+  const user = await User.findOneAndUpdate(
+    { _id: id, companyId: req.user!.companyId, role: "user" },
+    { $set: { loginCode } },
+    { returnDocument: "after" }
+  );
 
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  res.json({ message: "Login code reset", loginCode });
+};

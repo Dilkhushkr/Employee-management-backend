@@ -5,6 +5,7 @@ const duplicateMessages: Record<string, string> = {
   phone: "This phone number is already used in your company",
   email: "This email is already registered",
   loginCode: "Could not generate a unique login code, please try again",
+  name: "This name is already used in your company",
 };
 
 // catch-all error handler — always answer with JSON, never Express's HTML error page.

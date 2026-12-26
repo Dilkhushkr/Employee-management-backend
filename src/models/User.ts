@@ -15,6 +15,14 @@ const userSchema = new Schema(
     designation : {type: String},
     department : {type: String},
     joinDate: { type: Date },
+    // sites (offices) this employee may check in at — used by geofence
+    siteIds: [{ type: Types.ObjectId, ref: "Site" }],
+    // office timing — decides late / early leave / working days (none → Mon–Sat, no late marking)
+    shiftId: { type: Types.ObjectId, ref: "Shift" },
+    // fixed monthly salary used by payroll (no salary → skipped when payroll is generated)
+    monthlySalary: { type: Number, min: 0 },
+    // latest GPS point from live tracking — the admin's live map reads this (fast, no ping search)
+    lastLocation: { lat: Number, lng: Number, accuracy: Number, at: Date, insideSite: Boolean },
   },
   { timestamps: true }
 );

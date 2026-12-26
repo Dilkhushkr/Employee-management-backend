@@ -5,14 +5,12 @@ import LeaveRequest from "../models/LeaveRequest";
 import LeaveDay from "../models/LeaveDay";
 import { getOrCreateBalance } from "../services/leaveBalanceService";
 import { AuthRequest } from "../middleware/auth";
+import { todayStr, addDays, isDateStr } from "../utils/date";
 
 const getDateRange = (start: string, end: string) => {
     const dates = [];
-    const cur = new Date(start);
-    const last = new Date(end);
-    while (cur <= last) {
-        dates.push(cur.toISOString().slice(0, 10));
-        cur.setDate(cur.getDate() + 1);
+    for (let d = start; d <= end; d = addDays(d, 1)) {
+        dates.push(d);
     }
     return dates;
 };
@@ -47,6 +45,9 @@ export const createLeaveRequest = async (req: AuthRequest, res: Response) => {
     if (!leaveTypeId || !startDate || !endDate || !reason) {
         return res.status(400).json({ message: "Missing required fields" });
     }
+    if (!isDateStr(startDate) || !isDateStr(endDate)) {
+        return res.status(400).json({ message: "startDate and endDate must be dates like 2026-01-31" });
+    }
     if (startDate > endDate) {
         return res.status(400).json({ message: "Start date cannot be after end date" });
     }
@@ -72,9 +73,8 @@ export const createLeaveRequest = async (req: AuthRequest, res: Response) => {
     }
 
     if (policy.minimumNoticeDays) {
-        const cutoff = new Date();
-        cutoff.setDate(cutoff.getDate() + policy.minimumNoticeDays);
-        if (startDate < cutoff.toISOString().slice(0, 10)) {
+        const cutoff = addDays(todayStr(), policy.minimumNoticeDays);
+        if (startDate < cutoff) {
             return res.status(400).json({ message: `Requires ${policy.minimumNoticeDays} days notice` });
         }
     }
@@ -173,7 +173,7 @@ export const cancelLeaveRequest = async (req: AuthRequest, res: Response) => {
     if (request.status === "REJECTED" || request.status === "CANCELLED") {
         return res.status(400).json({ message: `Request is already ${request.status}` });
     }
-    if (request.status === "APPROVED" && request.startDate < new Date().toISOString().slice(0, 10)) {
+    if (request.status === "APPROVED" && request.startDate < todayStr()) {
         return res.status(400).json({ message: "Cannot cancel leave that has already started" });
     }
 

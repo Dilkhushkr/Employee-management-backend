@@ -7,6 +7,7 @@ import mobileRoutes from "./routes/mobile";
 import adminRoutes from "./routes/admin";
 import superadminRoutes from "./routes/superadmin";
 import { errorHandler } from "./middleware/errorHandler";
+import { startPatrolMonitor } from "./services/patrolMonitor";
 
 dotenv.config();
 
@@ -46,5 +47,7 @@ connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
+    // every 5 min: raise alerts for patrol checkpoints nobody scanned (set PATROL_MONITOR=off to disable)
+    if (process.env.PATROL_MONITOR !== "off") startPatrolMonitor(5);
 });
 

@@ -6,22 +6,33 @@ import User from "../models/User";
 dotenv.config();
 
 const run = async () => {
-  await mongoose.connect(process.env.MONGO_URI as string);
+  const [email, password, name = "Super Admin"] = process.argv.slice(2);
 
-  const email = "superadmin@gmail.com";
-  const password = "Super@123";
-
-  const existing = await User.findOne({ role: "superadmin", email });
-  if (existing) {
-    console.log("Super admin already exists");
-    process.exit(0);
+  if (!email || !password) {
+    console.log('Usage: npm run seed:superadmin -- <email> <password> "<name>"');
+    process.exit(1);
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-  await User.create({ companyId: null, name: "Super Admin", email, password: hashedPassword, role: "superadmin" });
 
+  if (password.length < 8) {
+    console.log("Password must be at least 8 characters");
+    process.exit(1);
+  }
+
+  await mongoose.connect(process.env.MONGO_URI as string);
+  const existing = await User.findOne({ email: email.toLowerCase() });
+  if (existing) {
+    console.log("A user with this email already exists:", email);
+    process.exit(0);
+  }
+  
+  const hashedPassword = await bcrypt.hash(password, 10);
+  await User.create({ companyId: null, name, email, password: hashedPassword, role: "superadmin" });
   console.log("Super admin created:", email);
   process.exit(0);
 };
 
-run();
+run().catch((err) => {
+  console.error("Failed:", err.message);
+  process.exit(1);
+});

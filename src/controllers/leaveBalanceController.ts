@@ -3,6 +3,7 @@ import { AuthRequest } from "../middleware/auth";
 import { getOrCreateBalance } from "../services/leaveBalanceService";
 import LeavePolicy from "../models/LeavePolicy";
 import LeaveBalance from "../models/LeaveBalance";
+import { todayStr } from "../utils/date";
 
 // leave type details the mobile app needs to show names and build the "Apply leave" form
 const LEAVE_TYPE_FIELDS = "name isPaid allowHalfDay requiresDocument minimumNoticeDays maximumConsecutiveDays";
@@ -12,7 +13,7 @@ const LEAVE_TYPE_FIELDS = "name isPaid allowHalfDay requiresDocument minimumNoti
 export const getLeaveBalance = async (req: AuthRequest, res: Response) => {
 
     const { companyId, userId } = req.user!;
-    const leaveYear = new Date().getFullYear();
+    const leaveYear = Number(todayStr().slice(0, 4)); // year in business timezone
 
     const policies = await LeavePolicy.find({ companyId, isActive: true });
 
